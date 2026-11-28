@@ -1,0 +1,2 @@
+C:\Users\mayco\projetos\ilha-dinamica-wpf\dist\IlhaDinamica.pdb
+C:\Users\mayco\projetos\ilha-dinamica-wpf\dist\IlhaDinamica.exe

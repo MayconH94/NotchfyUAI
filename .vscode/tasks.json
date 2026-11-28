@@ -1,0 +1,15 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "command": "${env:LOCALAPPDATA}\\Microsoft\\dotnet\\dotnet.exe",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/IlhaDinamica.csproj"
+      ],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}
