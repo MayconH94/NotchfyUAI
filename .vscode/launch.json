@@ -5,9 +5,13 @@
       "name": "Executar Ilha Dinâmica (.NET 8 WPF)",
       "type": "coreclr",
       "request": "launch",
-      "program": "${workspaceFolder}/bin/Debug/net8.0-windows/IlhaDinamica.dll",
+      "program": "${workspaceFolder}/bin/Debug/net8.0-windows/IlhaDinamica.exe",
       "cwd": "${workspaceFolder}",
-      "preLaunchTask": "build"
+      "preLaunchTask": "build",
+      "env": {
+        "DOTNET_ROOT": "${env:LOCALAPPDATA}\\Microsoft\\dotnet",
+        "PATH": "${env:LOCALAPPDATA}\\Microsoft\\dotnet;${env:PATH}"
+      }
     }
   ]
 }

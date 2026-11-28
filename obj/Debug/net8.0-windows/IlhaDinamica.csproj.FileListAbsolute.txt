@@ -18,3 +18,4 @@ C:\Users\mayco\projetos\ilha-dinamica-wpf\obj\Debug\net8.0-windows\refint\IlhaDi
 C:\Users\mayco\projetos\ilha-dinamica-wpf\obj\Debug\net8.0-windows\IlhaDinamica.pdb
 C:\Users\mayco\projetos\ilha-dinamica-wpf\obj\Debug\net8.0-windows\IlhaDinamica.genruntimeconfig.cache
 C:\Users\mayco\projetos\ilha-dinamica-wpf\obj\Debug\net8.0-windows\ref\IlhaDinamica.dll
+C:\Users\mayco\projetos\ilha-dinamica-wpf\obj\Debug\net8.0-windows\IlhaDinamica.sourcelink.json

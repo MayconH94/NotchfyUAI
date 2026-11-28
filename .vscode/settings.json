@@ -1,0 +1,12 @@
+{
+  "dotnetAcquisitionExtension.existingDotnetPath": [
+    {
+      "extensionId": "ms-dotnettools.csharp",
+      "path": "C:\\Users\\mayco\\AppData\\Local\\Microsoft\\dotnet\\dotnet.exe"
+    },
+    {
+      "extensionId": "ms-dotnettools.csdevkit",
+      "path": "C:\\Users\\mayco\\AppData\\Local\\Microsoft\\dotnet\\dotnet.exe"
+    }
+  ]
+}
