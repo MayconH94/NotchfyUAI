@@ -1,3 +1,4 @@
+using System.IO;
 using System.Runtime.InteropServices;
 
 namespace IlhaDinamica.Services;
@@ -6,6 +7,7 @@ public sealed class SystemStats
 {
     public double CpuPercent { get; init; }
     public int RamPercent { get; init; }
+    public int DiskPercent { get; init; }
     public double RamUsedGb { get; init; }
     public double RamTotalGb { get; init; }
     public int? BatteryPercent { get; init; }
@@ -100,10 +102,21 @@ public sealed class SystemMonitor
         GetSystemPowerStatus(out var power);
         int? battery = power.BatteryLifePercent == 255 ? null : power.BatteryLifePercent;
 
+        int diskPct = 0;
+        try
+        {
+            var root = Path.GetPathRoot(Environment.SystemDirectory) ?? @"C:\";
+            var drive = new DriveInfo(root);
+            if (drive.TotalSize > 0)
+                diskPct = (int)Math.Round((drive.TotalSize - drive.AvailableFreeSpace) * 100.0 / drive.TotalSize);
+        }
+        catch { }
+
         return new SystemStats
         {
             CpuPercent = SampleCpu(),
             RamPercent = (int)mem.dwMemoryLoad,
+            DiskPercent = diskPct,
             RamUsedGb = usedGb,
             RamTotalGb = totalGb,
             BatteryPercent = battery,

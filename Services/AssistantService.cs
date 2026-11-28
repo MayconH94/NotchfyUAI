@@ -14,9 +14,10 @@ public sealed class AssistantConfig
 {
     public string Provider { get; set; } = "local"; // local, gemini, openai
     public string ApiKey { get; set; } = "";
-    public string Model { get; set; } = "gemini-2.5-flash";
+    public string Model { get; set; } = "gemini-3.8-flash";
     public string OpenAiBaseUrl { get; set; } = "https://api.openai.com/v1";
-    public string AssistantName { get; set; } = "Aura";
+    public string AssistantName { get; set; } = "Sauron";
+    public string Theme { get; set; } = "default"; // default, christmas, cyber
 }
 
 public sealed class NoteItem
@@ -29,6 +30,9 @@ public sealed class AppData
 {
     public AssistantConfig Config { get; set; } = new();
     public List<NoteItem> Notes { get; set; } = new();
+    public Dictionary<string, long> DailyTokens { get; set; } = new();
+    public Dictionary<string, long> ProviderTokens { get; set; } = new();
+    public Dictionary<string, long> DailyScreenSeconds { get; set; } = new();
 }
 
 public sealed class AssistantResponse
@@ -64,7 +68,10 @@ public sealed class AssistantService
             if (File.Exists(_dataPath))
             {
                 var json = File.ReadAllText(_dataPath, Encoding.UTF8);
-                return JsonSerializer.Deserialize<AppData>(json, JsonOpts) ?? new AppData();
+                var data = JsonSerializer.Deserialize<AppData>(json, JsonOpts) ?? new AppData();
+                if (data.Config.Model == "gemini-2.5-flash")
+                    data.Config.Model = "gemini-3.8-flash";
+                return data;
             }
         }
         catch { }
@@ -82,20 +89,66 @@ public sealed class AssistantService
 
     public void ClearHistory() => _history.Clear();
 
+    public void AddScreenSecond()
+    {
+        var key = DateTime.Now.ToString("yyyy-MM-dd");
+        Data.DailyScreenSeconds[key] = Data.DailyScreenSeconds.GetValueOrDefault(key) + 1;
+    }
+
+    public void RecordTokens(string provider, long tokens)
+    {
+        if (tokens <= 0) return;
+        var key = DateTime.Now.ToString("yyyy-MM-dd");
+        Data.DailyTokens[key] = Data.DailyTokens.GetValueOrDefault(key) + tokens;
+        Data.ProviderTokens[provider] = Data.ProviderTokens.GetValueOrDefault(provider) + tokens;
+        SaveData();
+    }
+
+    public long GetTotalTokens() => Data.ProviderTokens.Values.Sum();
+
+    public int GetStreakDays()
+    {
+        int streak = 0;
+        for (int i = 0; i < 30; i++)
+        {
+            var d = DateTime.Now.AddDays(-i).ToString("yyyy-MM-dd");
+            if (Data.DailyTokens.GetValueOrDefault(d) > 0 || Data.DailyScreenSeconds.GetValueOrDefault(d) > 0)
+                streak++;
+            else if (i > 0)
+                break;
+        }
+        return Math.Max(1, streak);
+    }
+
+    public List<string> DetectInstalledAiTools()
+    {
+        var found = new List<string>();
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (Directory.Exists(Path.Combine(home, ".gemini"))) found.Add("Gemini");
+        if (Directory.Exists(Path.Combine(home, ".claude"))) found.Add("Claude");
+        if (Directory.Exists(Path.Combine(home, ".copilot"))) found.Add("Copilot");
+        if (!string.IsNullOrWhiteSpace(Data.Config.ApiKey))
+        {
+            var p = Data.Config.Provider == "openai" ? "OpenAI" : "Gemini API";
+            if (!found.Contains(p)) found.Add(p);
+        }
+        return found;
+    }
+
     public async Task<AssistantResponse> AskAsync(string input)
     {
         var text = (input ?? "").Trim();
         if (string.IsNullOrEmpty(text))
             return new AssistantResponse { Reply = "Como posso ajudar?" };
 
-        var localCmd = TryLocalCommand(text);
+        var localCmd = await TryLocalCommandAsync(text);
         if (localCmd != null)
             return localCmd;
 
         var cfg = Data.Config;
         if (cfg.Provider == "gemini" && !string.IsNullOrWhiteSpace(cfg.ApiKey))
         {
-            var reply = await AskGeminiAsync(text, cfg.ApiKey.Trim(), string.IsNullOrWhiteSpace(cfg.Model) ? "gemini-2.5-flash" : cfg.Model.Trim());
+            var reply = await AskGeminiAsync(text, cfg.ApiKey.Trim(), string.IsNullOrWhiteSpace(cfg.Model) ? "gemini-3.8-flash" : cfg.Model.Trim());
             return new AssistantResponse { Reply = reply };
         }
 
@@ -113,9 +166,28 @@ public sealed class AssistantService
         return new AssistantResponse { Reply = LocalReply(text) };
     }
 
-    private AssistantResponse? TryLocalCommand(string text)
+    private async Task<AssistantResponse?> TryLocalCommandAsync(string text)
     {
         var low = text.ToLowerInvariant().Trim();
+
+        // Storage cleaner commands
+        if (low.Contains("analisar espaço") || low.Contains("analisar espaco") || low.Contains("ver lixo") || low.Contains("armazenamento"))
+        {
+            var r = await StorageCleaner.AnalyzeAsync();
+            return new AssistantResponse
+            {
+                Reply = $"Análise de Armazenamento:\n• Arquivos temporários: {StorageCleaner.FormatBytes(r.TempBytes)} ({r.TempFiles} arquivos)\n• Lixeira: {StorageCleaner.FormatBytes(r.RecycleBinBytes)} ({r.RecycleBinItems} itens)\n• Total liberável: {StorageCleaner.FormatBytes(r.TotalCleanableBytes)}\n• Livre no disco: {StorageCleaner.FormatBytes(r.DiskFreeBytes)} de {StorageCleaner.FormatBytes(r.DiskTotalBytes)}\n\nDigite \"limpar pc\" para liberar esse espaço!"
+            };
+        }
+
+        if (low.Contains("limpar pc") || low.Contains("limpar armazenamento") || low.Contains("liberar espaço") || low.Contains("liberar espaco") || low.Contains("limpar temp"))
+        {
+            var r = await StorageCleaner.CleanAsync(emptyRecycleBin: true);
+            return new AssistantResponse
+            {
+                Reply = $"Limpeza concluída!\n• Espaço liberado: {StorageCleaner.FormatBytes(r.BytesFreed)}\n• Arquivos removidos: {r.FilesDeleted} (+ Lixeira: {StorageCleaner.FormatBytes(r.RecycleBinBytes)})\n• Livre agora no disco: {StorageCleaner.FormatBytes(r.DiskFreeBytes)}"
+            };
+        }
 
         if (low.Contains("pomodoro"))
         {
@@ -270,7 +342,7 @@ public sealed class AssistantService
 
         if (low.Contains("ajuda") || low.Contains("comandos"))
         {
-            return "Comandos locais disponíveis:\n• timer 5 min ou pomodoro\n• status pc / cpu / ram\n• anotar <texto> e ver notas\n• abrir youtube / abrir calculadora / pesquisar <algo>\n• calcular 25 * 48\n\nPara conversas livres com IA, configure Gemini ou OpenAI nas Configurações.";
+            return "Comandos locais disponíveis:\n• limpar pc / analisar espaço\n• timer 5 min ou pomodoro\n• status pc / cpu / ram\n• anotar <texto> e ver notas\n• abrir youtube / abrir calculadora / pesquisar <algo>\n• calcular 25 * 48\n\nPara conversas livres com IA, configure Gemini ou OpenAI nas Configurações.";
         }
 
         return "Estou no modo local (sem API de IA configurada). Tente comandos como \"status pc\", \"timer 5 min\", \"anotar ...\", \"abrir youtube\", ou adicione sua chave Gemini/OpenAI nas Configurações!";
@@ -314,6 +386,13 @@ public sealed class AssistantService
             var reply = doc.RootElement.GetProperty("candidates")[0]
                 .GetProperty("content").GetProperty("parts")[0]
                 .GetProperty("text").GetString() ?? "";
+
+            if (doc.RootElement.TryGetProperty("usageMetadata", out var um) &&
+                um.TryGetProperty("totalTokenCount", out var tt) &&
+                tt.TryGetInt64(out long totalTokens))
+            {
+                RecordTokens("gemini", totalTokens);
+            }
 
             _history.Add(("model", reply));
             return reply;
@@ -360,6 +439,13 @@ public sealed class AssistantService
 
             var reply = doc.RootElement.GetProperty("choices")[0]
                 .GetProperty("message").GetProperty("content").GetString() ?? "";
+
+            if (doc.RootElement.TryGetProperty("usage", out var u) &&
+                u.TryGetProperty("total_tokens", out var tt) &&
+                tt.TryGetInt64(out long totalTokens))
+            {
+                RecordTokens("openai", totalTokens);
+            }
 
             _history.Add(("model", reply));
             return reply;

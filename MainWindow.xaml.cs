@@ -1,30 +1,36 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 using IlhaDinamica.Services;
+using Path = System.IO.Path;
 
 namespace IlhaDinamica;
 
 public partial class MainWindow : Window
 {
     private enum IslandMode { Compact, Activity, Expanded }
+    private enum ExpandedTab { Dashboard, Chat, Settings }
 
     private readonly SystemMonitor _monitor = new();
     private readonly AssistantService _assistant;
     private readonly DispatcherTimer _tickTimer = new() { Interval = TimeSpan.FromSeconds(1) };
 
     private IslandMode _mode = IslandMode.Compact;
+    private ExpandedTab _tab = ExpandedTab.Dashboard;
     private int _timerTotal;
     private int _timerRemaining;
     private bool _timerRunning;
     private string _timerLabel = "Timer";
     private bool _isSending;
     private readonly List<string> _shelfPaths = new();
+    private int _saveTickCounter;
 
     public MainWindow()
     {
@@ -42,7 +48,7 @@ public partial class MainWindow : Window
         StartOrbRotation(HeaderOrbSpin, 4.5);
 
         ApplyConfigToUi();
-        AddMessage("assistant", $"Olá! Sou a {_assistant.Data.Config.AssistantName}. Rodando nativamente em .NET 8 WPF — sem travamentos e com transparência real.");
+        AddMessage("assistant", $"Olá! Eu sou {_assistant.Data.Config.AssistantName}. Use o Dashboard para acompanhar seu PC e consumo de IA, ou converse comigo aqui.");
 
         _tickTimer.Tick += TickTimer_Tick;
         _tickTimer.Start();
@@ -61,12 +67,19 @@ public partial class MainWindow : Window
     private void ApplyConfigToUi()
     {
         var cfg = _assistant.Data.Config;
-        CompactLabel.Text = cfg.AssistantName;
-        AssistantTitle.Text = cfg.AssistantName;
         CfgName.Text = cfg.AssistantName;
         CfgApiKey.Password = cfg.ApiKey;
         CfgModel.Text = cfg.Model;
         CfgBaseUrl.Text = cfg.OpenAiBaseUrl;
+
+        foreach (ComboBoxItem item in CfgTheme.Items)
+        {
+            if (item.Tag?.ToString() == cfg.Theme)
+            {
+                CfgTheme.SelectedItem = item;
+                break;
+            }
+        }
 
         foreach (ComboBoxItem item in CfgProvider.Items)
         {
@@ -76,11 +89,97 @@ public partial class MainWindow : Window
                 break;
             }
         }
+        ApplyTheme(cfg.Theme);
         UpdateSettingsVisibility();
+    }
+
+    private void ApplyTheme(string theme)
+    {
+        string bgHex, borderHex, aurora1, aurora2, orb1, orb2, orb3;
+        string name = _assistant.Data.Config.AssistantName;
+
+        switch (theme)
+        {
+            case "christmas":
+                bgHex = "#F5081A12";
+                borderHex = "#55FBBF24";
+                aurora1 = "#45DC2626";
+                aurora2 = "#2216A34A";
+                orb1 = "#EF4444";
+                orb2 = "#FBBF24";
+                orb3 = "#22C55E";
+                CompactLabel.Text = $"{name} 🎄";
+                AssistantTitle.Text = $"{name} 🎄";
+                break;
+
+            case "cyber":
+                bgHex = "#F5060B18";
+                borderHex = "#5022D3EE";
+                aurora1 = "#4022D3EE";
+                aurora2 = "#2010B981";
+                orb1 = "#22D3EE";
+                orb2 = "#3B82F6";
+                orb3 = "#10B981";
+                CompactLabel.Text = name;
+                AssistantTitle.Text = name;
+                break;
+
+            default:
+                bgHex = "#F509090C";
+                borderHex = "#22FFFFFF";
+                aurora1 = "#388B5CF6";
+                aurora2 = "#1838BDF8";
+                orb1 = "#38BDF8";
+                orb2 = "#8B5CF6";
+                orb3 = "#EC4899";
+                CompactLabel.Text = name;
+                AssistantTitle.Text = name;
+                break;
+        }
+
+        var bgBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(bgHex));
+        IslandBorder.Background = bgBrush;
+        LeftNotchEar.Fill = bgBrush;
+        RightNotchEar.Fill = bgBrush;
+        IslandBorder.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(borderHex));
+
+        var aurora = new RadialGradientBrush
+        {
+            Center = new Point(0.5, 0),
+            GradientOrigin = new Point(0.5, 0),
+            RadiusX = 0.7,
+            RadiusY = 1
+        };
+        aurora.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(aurora1), 0));
+        aurora.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString(aurora2), 0.5));
+        aurora.GradientStops.Add(new GradientStop(Colors.Transparent, 1));
+        AuroraGlow.Background = aurora;
+
+        UpdateOrbBrush(CompactOrbBrush, orb1, orb2, orb3);
+        UpdateOrbBrush(ActivityOrbBrush, orb1, orb2, orb3);
+        UpdateOrbBrush(HeaderOrbBrush, orb1, orb2, orb3);
+    }
+
+    private static void UpdateOrbBrush(LinearGradientBrush brush, string c1, string c2, string c3)
+    {
+        if (brush.GradientStops.Count >= 3)
+        {
+            brush.GradientStops[0].Color = (Color)ColorConverter.ConvertFromString(c1);
+            brush.GradientStops[1].Color = (Color)ColorConverter.ConvertFromString(c2);
+            brush.GradientStops[2].Color = (Color)ColorConverter.ConvertFromString(c3);
+        }
     }
 
     private void TickTimer_Tick(object? sender, EventArgs e)
     {
+        _assistant.AddScreenSecond();
+        _saveTickCounter++;
+        if (_saveTickCounter >= 30)
+        {
+            _saveTickCounter = 0;
+            _assistant.SaveData();
+        }
+
         if (_timerRunning && _timerRemaining > 0)
         {
             _timerRemaining--;
@@ -97,10 +196,53 @@ public partial class MainWindow : Window
 
     private void UpdateLiveStatus()
     {
-        CompactClock.Text = DateTime.Now.ToString("HH:mm");
+        var now = DateTime.Now;
+        CompactClock.Text = now.ToString("HH:mm");
         var stats = _monitor.GetStats();
         SysBadge.Text = $"CPU {stats.CpuPercent}% · RAM {stats.RamPercent}%";
 
+        // Update Dashboard Bento Cards
+        DashClock.Text = now.ToString("HH:mm");
+        DashDate.Text = now.ToString("dddd · dd MMM yyyy", new CultureInfo("pt-BR"));
+
+        var todayKey = now.ToString("yyyy-MM-dd");
+        long secToday = _assistant.Data.DailyScreenSeconds.GetValueOrDefault(todayKey);
+        var ts = TimeSpan.FromSeconds(secToday);
+        DashScreenTime.Text = ts.TotalHours >= 1 ? $"{(int)ts.TotalHours}h {ts.Minutes}m" : $"{ts.Minutes}m {ts.Seconds}s";
+
+        // Gauges
+        CpuGaugeTxt.Text = $"{(int)Math.Round(stats.CpuPercent)}";
+        RamGaugeTxt.Text = $"{stats.RamPercent}";
+        DiskGaugeTxt.Text = $"{stats.DiskPercent}";
+        CpuArc.Data = BuildArcGeometry(stats.CpuPercent, 42, 4);
+        RamArc.Data = BuildArcGeometry(stats.RamPercent, 42, 4);
+        DiskArc.Data = BuildArcGeometry(stats.DiskPercent, 42, 4);
+
+        // Battery
+        if (stats.BatteryPercent.HasValue)
+        {
+            DashBatteryPct.Text = $"{stats.BatteryPercent}%";
+            DashBatterySub.Text = stats.Charging ? "carregando" : "na bateria";
+            DashBatteryBar.Width = Math.Max(6, 175 * (stats.BatteryPercent.Value / 100.0));
+        }
+        else
+        {
+            DashBatteryPct.Text = "AC";
+            DashBatterySub.Text = "Desktop AC";
+            DashBatteryBar.Width = 175;
+        }
+
+        // AI Usage
+        long totalTokens = _assistant.GetTotalTokens();
+        DashAiTokens.Text = FormatTokens(totalTokens);
+        var tools = _assistant.DetectInstalledAiTools();
+        DashAiHeader.Text = tools.Count > 0 ? $"<> {string.Join(" · ", tools.Take(2)).ToUpperInvariant()}" : "<> IA TOKENS";
+        DashAiSub.Text = $"{_assistant.GetStreakDays()} day streak · {FormatTokens(_assistant.Data.DailyTokens.GetValueOrDefault(todayKey))} hoje";
+
+        Update7DayBars(ScreenBars, _assistant.Data.DailyScreenSeconds, "#A78BFA");
+        Update7DayBars(AiBars, _assistant.Data.DailyTokens, "#FB923C");
+
+        // Activity Timer
         if (_timerRemaining > 0)
         {
             ActivityTitle.Text = _timerLabel;
@@ -118,6 +260,63 @@ public partial class MainWindow : Window
         }
     }
 
+    private static string FormatTokens(long tokens)
+    {
+        if (tokens >= 1_000_000) return $"{tokens / 1_000_000.0:F1}M";
+        if (tokens >= 1_000) return $"{tokens / 1_000.0:F1}K";
+        return tokens.ToString();
+    }
+
+    private static void Update7DayBars(StackPanel panel, Dictionary<string, long> map, string hexColor)
+    {
+        var values = new long[7];
+        long max = 1;
+        for (int i = 0; i < 7; i++)
+        {
+            var key = DateTime.Now.AddDays(-(6 - i)).ToString("yyyy-MM-dd");
+            values[i] = map.GetValueOrDefault(key);
+            if (values[i] > max) max = values[i];
+        }
+
+        panel.Children.Clear();
+        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hexColor));
+        for (int i = 0; i < 7; i++)
+        {
+            double h = values[i] == 0 ? 3 : Math.Max(4, 18.0 * values[i] / max);
+            panel.Children.Add(new Border
+            {
+                Width = 18,
+                Height = h,
+                CornerRadius = new CornerRadius(2.5),
+                Background = brush,
+                Opacity = values[i] == 0 ? 0.25 : 0.9,
+                Margin = new Thickness(2, 0, 2, 0),
+                VerticalAlignment = VerticalAlignment.Bottom
+            });
+        }
+    }
+
+    private static Geometry BuildArcGeometry(double percent, double size, double stroke)
+    {
+        percent = Math.Clamp(percent, 0, 99.9);
+        if (percent <= 0.5) return Geometry.Empty;
+
+        double r = (size - stroke) / 2.0;
+        double cx = size / 2.0;
+        double cy = size / 2.0;
+        double angle = (percent / 100.0) * 2.0 * Math.PI;
+
+        double startX = cx;
+        double startY = cy - r;
+        double endX = cx + r * Math.Sin(angle);
+        double endY = cy - r * Math.Cos(angle);
+
+        bool largeArc = percent > 50.0;
+        var fig = new PathFigure { StartPoint = new Point(startX, startY) };
+        fig.Segments.Add(new ArcSegment(new Point(endX, endY), new Size(r, r), 0, largeArc, SweepDirection.Clockwise, true));
+        return new PathGeometry(new[] { fig });
+    }
+
     private void SwitchMode(IslandMode target)
     {
         if (target != IslandMode.Expanded && _timerRemaining > 0)
@@ -129,14 +328,13 @@ public partial class MainWindow : Window
         switch (target)
         {
             case IslandMode.Expanded:
-                targetW = 436;
-                targetH = 510;
+                targetW = _tab == ExpandedTab.Dashboard ? 670 : 500;
+                targetH = _tab == ExpandedTab.Dashboard ? 340 : 470;
                 targetRadius = 26;
                 CompactView.Visibility = Visibility.Collapsed;
                 ActivityView.Visibility = Visibility.Collapsed;
                 ExpandedView.Visibility = Visibility.Visible;
                 AuroraGlow.BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(300)));
-                Dispatcher.BeginInvoke(() => ChatInput.Focus(), DispatcherPriority.Input);
                 break;
 
             case IslandMode.Activity:
@@ -161,17 +359,38 @@ public partial class MainWindow : Window
         }
 
         IEasingFunction ease = target == IslandMode.Expanded
-            ? new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.25 }
+            ? new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.2 }
             : new CubicEase { EasingMode = EasingMode.EaseOut };
 
-        var dur = TimeSpan.FromMilliseconds(target == IslandMode.Expanded ? 360 : 280);
+        var dur = TimeSpan.FromMilliseconds(target == IslandMode.Expanded ? 340 : 260);
 
         IslandBorder.BeginAnimation(WidthProperty, new DoubleAnimation(targetW, dur) { EasingFunction = ease });
         IslandBorder.BeginAnimation(HeightProperty, new DoubleAnimation(targetH, dur) { EasingFunction = ease });
-
-        var cornerAnim = new CornerRadiusAnimation(new CornerRadius(0, 0, targetRadius, targetRadius), dur) { EasingFunction = ease };
-        IslandBorder.BeginAnimation(Border.CornerRadiusProperty, cornerAnim);
+        IslandBorder.BeginAnimation(Border.CornerRadiusProperty, new CornerRadiusAnimation(new CornerRadius(0, 0, targetRadius, targetRadius), dur) { EasingFunction = ease });
     }
+
+    private void SwitchTab(ExpandedTab tab)
+    {
+        _tab = tab;
+        DashboardPanel.Visibility = tab == ExpandedTab.Dashboard ? Visibility.Visible : Visibility.Collapsed;
+        ChatPanel.Visibility = tab == ExpandedTab.Chat ? Visibility.Visible : Visibility.Collapsed;
+        SettingsPanel.Visibility = tab == ExpandedTab.Settings ? Visibility.Visible : Visibility.Collapsed;
+
+        NavDashboardBtn.Background = tab == ExpandedTab.Dashboard ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1EFFFFFF")) : Brushes.Transparent;
+        NavChatBtn.Background = tab == ExpandedTab.Chat ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1EFFFFFF")) : Brushes.Transparent;
+        NavSettingsBtn.Background = tab == ExpandedTab.Settings ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1EFFFFFF")) : Brushes.Transparent;
+
+        if (_mode == IslandMode.Expanded)
+            SwitchMode(IslandMode.Expanded);
+
+        if (tab == ExpandedTab.Chat)
+            Dispatcher.BeginInvoke(() => ChatInput.Focus(), DispatcherPriority.Input);
+    }
+
+    private void NavDashboard_Click(object sender, RoutedEventArgs e) => SwitchTab(ExpandedTab.Dashboard);
+    private void NavChat_Click(object sender, RoutedEventArgs e) => SwitchTab(ExpandedTab.Chat);
+    private void NavSettings_Click(object sender, RoutedEventArgs e) => SwitchTab(ExpandedTab.Settings);
+    private void AiCard_Click(object sender, MouseButtonEventArgs e) => SwitchTab(ExpandedTab.Chat);
 
     private void IslandBorder_MouseEnter(object sender, MouseEventArgs e)
     {
@@ -179,7 +398,6 @@ public partial class MainWindow : Window
         {
             var ease = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.3 };
             IslandBorder.BeginAnimation(WidthProperty, new DoubleAnimation(222, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
-            IslandBorder.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#708B5CF6"));
         }
     }
 
@@ -189,13 +407,16 @@ public partial class MainWindow : Window
         {
             var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
             IslandBorder.BeginAnimation(WidthProperty, new DoubleAnimation(206, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
-            IslandBorder.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#22FFFFFF"));
         }
     }
 
     private void CompactView_Click(object sender, MouseButtonEventArgs e) => SwitchMode(IslandMode.Expanded);
     private void BtnCollapse_Click(object sender, RoutedEventArgs e) => SwitchMode(IslandMode.Compact);
-    private void BtnClose_Click(object sender, RoutedEventArgs e) => Close();
+    private void BtnClose_Click(object sender, RoutedEventArgs e)
+    {
+        _assistant.SaveData();
+        Close();
+    }
 
     private void BtnTimerToggle_Click(object sender, RoutedEventArgs e)
     {
@@ -214,12 +435,35 @@ public partial class MainWindow : Window
         UpdateLiveStatus();
     }
 
+    // Quick Launch Actions
+    private async void QuickClean_Click(object sender, RoutedEventArgs e)
+    {
+        SwitchTab(ExpandedTab.Chat);
+        await SendMessageAsync("limpar pc");
+    }
+
+    private async void QuickPomodoro_Click(object sender, RoutedEventArgs e)
+    {
+        SwitchTab(ExpandedTab.Chat);
+        await SendMessageAsync("pomodoro");
+    }
+
+    private void QuickCalc_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo("calc.exe") { UseShellExecute = true }); } catch { }
+    }
+
+    private void QuickExplorer_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true }); } catch { }
+    }
+
     private TextBlock AddMessage(string role, string text)
     {
         bool isUser = role == "user";
         var bubble = new Border
         {
-            MaxWidth = 345,
+            MaxWidth = 390,
             HorizontalAlignment = isUser ? HorizontalAlignment.Right : HorizontalAlignment.Left,
             Margin = new Thickness(0, 0, 0, 8),
             Padding = new Thickness(12, 8, 12, 8),
@@ -270,6 +514,7 @@ public partial class MainWindow : Window
             var resp = await _assistant.AskAsync(clean);
             replyTb.Text = resp.Reply;
             ChatScroll.ScrollToEnd();
+            UpdateLiveStatus();
 
             if (resp.StartTimerSeconds.HasValue)
             {
@@ -319,17 +564,12 @@ public partial class MainWindow : Window
             await SendMessageAsync(cmd);
     }
 
-    private void BtnSettings_Click(object sender, RoutedEventArgs e)
-    {
-        bool showSettings = SettingsPanel.Visibility != Visibility.Visible;
-        ChatPanel.Visibility = showSettings ? Visibility.Collapsed : Visibility.Visible;
-        SettingsPanel.Visibility = showSettings ? Visibility.Visible : Visibility.Collapsed;
-    }
+    private void BtnCancelSettings_Click(object sender, RoutedEventArgs e) => SwitchTab(ExpandedTab.Dashboard);
 
-    private void BtnCancelSettings_Click(object sender, RoutedEventArgs e)
+    private void CfgTheme_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        SettingsPanel.Visibility = Visibility.Collapsed;
-        ChatPanel.Visibility = Visibility.Visible;
+        if (CfgTheme.SelectedItem is ComboBoxItem item && item.Tag is string theme)
+            ApplyTheme(theme);
     }
 
     private void CfgProvider_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateSettingsVisibility();
@@ -342,7 +582,7 @@ public partial class MainWindow : Window
         BaseUrlGroup.Visibility = prov == "openai" ? Visibility.Visible : Visibility.Collapsed;
 
         if (prov == "gemini" && string.IsNullOrWhiteSpace(CfgModel.Text))
-            CfgModel.Text = "gemini-2.5-flash";
+            CfgModel.Text = "gemini-3.8-flash";
         else if (prov == "openai" && (string.IsNullOrWhiteSpace(CfgModel.Text) || CfgModel.Text.StartsWith("gemini")))
             CfgModel.Text = "gpt-4o-mini";
     }
@@ -350,18 +590,18 @@ public partial class MainWindow : Window
     private void BtnSaveSettings_Click(object sender, RoutedEventArgs e)
     {
         string prov = (CfgProvider.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "local";
-        _assistant.Data.Config.AssistantName = string.IsNullOrWhiteSpace(CfgName.Text) ? "Aura" : CfgName.Text.Trim();
+        string theme = (CfgTheme.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "default";
+        _assistant.Data.Config.AssistantName = string.IsNullOrWhiteSpace(CfgName.Text) ? "Sauron" : CfgName.Text.Trim();
+        _assistant.Data.Config.Theme = theme;
         _assistant.Data.Config.Provider = prov;
         _assistant.Data.Config.ApiKey = CfgApiKey.Password.Trim();
         _assistant.Data.Config.Model = CfgModel.Text.Trim();
         _assistant.Data.Config.OpenAiBaseUrl = string.IsNullOrWhiteSpace(CfgBaseUrl.Text) ? "https://api.openai.com/v1" : CfgBaseUrl.Text.Trim();
         _assistant.SaveData();
 
-        CompactLabel.Text = _assistant.Data.Config.AssistantName;
-        AssistantTitle.Text = _assistant.Data.Config.AssistantName;
-        SettingsPanel.Visibility = Visibility.Collapsed;
-        ChatPanel.Visibility = Visibility.Visible;
-        AddMessage("assistant", $"Configurações salvas! Motor ativo: {prov.ToUpperInvariant()}.");
+        ApplyTheme(theme);
+        SwitchTab(ExpandedTab.Chat);
+        AddMessage("assistant", $"Configurações salvas! Motor: {prov.ToUpperInvariant()} · Tema: {theme}.");
     }
 
     private void BtnClearChat_Click(object sender, RoutedEventArgs e)
@@ -369,8 +609,7 @@ public partial class MainWindow : Window
         _assistant.ClearHistory();
         ChatMessages.Children.Clear();
         AddMessage("assistant", "Histórico limpo. Como posso ajudar?");
-        SettingsPanel.Visibility = Visibility.Collapsed;
-        ChatPanel.Visibility = Visibility.Visible;
+        SwitchTab(ExpandedTab.Chat);
     }
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -439,12 +678,14 @@ public partial class MainWindow : Window
                 }
             }
             RebuildShelfUi();
+            SwitchTab(ExpandedTab.Chat);
             SwitchMode(IslandMode.Expanded);
             if (added > 0)
-                AddMessage("assistant", $"📎 {added} {(added == 1 ? "item fixado" : "itens fixados")} na bandeja. Clique para abrir ou arraste para fora quando precisar.");
+                AddMessage("assistant", $"📎 {added} {(added == 1 ? "item fixado" : "itens fixados")} na bandeja. Clique para abrir ou arraste para fora.");
         }
         else if (e.Data.GetDataPresent(DataFormats.UnicodeText) && e.Data.GetData(DataFormats.UnicodeText) is string droppedText && !string.IsNullOrWhiteSpace(droppedText))
         {
+            SwitchTab(ExpandedTab.Chat);
             SwitchMode(IslandMode.Expanded);
             ChatInput.Text = droppedText.Trim();
             ChatInput.CaretIndex = ChatInput.Text.Length;
@@ -487,7 +728,6 @@ public partial class MainWindow : Window
                 try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch { }
             };
 
-            // Allow dragging the file back out of the notch
             pill.MouseMove += (_, ev) =>
             {
                 if (ev.LeftButton == MouseButtonState.Pressed)
