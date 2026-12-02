@@ -10,11 +10,11 @@ none
 false
 TRACE;RELEASE;NET;NET8_0;NETCOREAPP
 C:\Users\mayco\projetos\ilha-dinamica-wpf\App.xaml
-11407045341
+21566663156
 
 61078612362
 198295103739
-MainWindow.xaml;
+ControlPanel.xaml;MainWindow.xaml;
 
 False
 

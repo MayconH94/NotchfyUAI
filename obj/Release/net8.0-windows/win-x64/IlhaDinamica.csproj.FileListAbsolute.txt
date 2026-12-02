@@ -19,3 +19,4 @@ C:\Users\mayco\projetos\ilha-dinamica-wpf\obj\Release\net8.0-windows\win-x64\Ilh
 C:\Users\mayco\projetos\ilha-dinamica-wpf\obj\Release\net8.0-windows\win-x64\IlhaDinamica.genruntimeconfig.cache
 C:\Users\mayco\projetos\ilha-dinamica-wpf\obj\Release\net8.0-windows\win-x64\ref\IlhaDinamica.dll
 C:\Users\mayco\projetos\ilha-dinamica-wpf\obj\Release\net8.0-windows\win-x64\IlhaDinamica.sourcelink.json
+C:\Users\mayco\projetos\ilha-dinamica-wpf\obj\Release\net8.0-windows\win-x64\ControlPanel.baml

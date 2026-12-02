@@ -12,12 +12,32 @@ namespace IlhaDinamica.Services;
 
 public sealed class AssistantConfig
 {
-    public string Provider { get; set; } = "local"; // local, gemini, openai
+    public string Provider { get; set; } = "local"; // local, gemini, claude, openai
     public string ApiKey { get; set; } = "";
     public string Model { get; set; } = "gemini-3.8-flash";
     public string OpenAiBaseUrl { get; set; } = "https://api.openai.com/v1";
     public string AssistantName { get; set; } = "Sauron";
-    public string Theme { get; set; } = "default"; // default, christmas, cyber
+    public string Theme { get; set; } = "default"; // default, sauron, neo, christmas, cyber
+    public bool VoiceEnabled { get; set; } = true;
+    public string VoiceProfile { get; set; } = "vision"; // vision, friday
+    public bool HideInFullscreen { get; set; } = true;
+    public string GlobalHotkey { get; set; } = "Alt+Space";
+    public bool WellnessEnabled { get; set; } = true;
+    public string NotchStyle { get; set; } = "classic"; // classic, floating
+    public int NotchWidth { get; set; } = 206;
+    public int NotchHeight { get; set; } = 34;
+    public string RepoPath { get; set; } = @"C:\Users\mayco\projetos\ilha-dinamica-wpf";
+    public string GitHubUrl { get; set; } = "https://github.com/MayconH94/NotchfyUAI";
+}
+
+public sealed class WidgetConfig
+{
+    public bool ScreenTime { get; set; } = true;
+    public bool System { get; set; } = true;
+    public bool AiTokens { get; set; } = true;
+    public bool GitHub { get; set; } = true;
+    public bool Clock { get; set; } = true;
+    public bool Launch { get; set; } = true;
 }
 
 public sealed class NoteItem
@@ -33,6 +53,10 @@ public sealed class AppData
     public Dictionary<string, long> DailyTokens { get; set; } = new();
     public Dictionary<string, long> ProviderTokens { get; set; } = new();
     public Dictionary<string, long> DailyScreenSeconds { get; set; } = new();
+    public WidgetConfig Widgets { get; set; } = new();
+    public int WaterToday { get; set; }
+    public int BreaksToday { get; set; }
+    public string WellnessDate { get; set; } = "";
 }
 
 public sealed class AssistantResponse
@@ -149,6 +173,12 @@ public sealed class AssistantService
         if (cfg.Provider == "gemini" && !string.IsNullOrWhiteSpace(cfg.ApiKey))
         {
             var reply = await AskGeminiAsync(text, cfg.ApiKey.Trim(), string.IsNullOrWhiteSpace(cfg.Model) ? "gemini-3.8-flash" : cfg.Model.Trim());
+            return new AssistantResponse { Reply = reply };
+        }
+
+        if (cfg.Provider == "claude" && !string.IsNullOrWhiteSpace(cfg.ApiKey))
+        {
+            var reply = await AskClaudeAsync(text, cfg.ApiKey.Trim(), string.IsNullOrWhiteSpace(cfg.Model) ? "claude-sonnet-4-20250514" : cfg.Model.Trim());
             return new AssistantResponse { Reply = reply };
         }
 
@@ -400,6 +430,60 @@ public sealed class AssistantService
         catch (Exception ex)
         {
             return $"Erro ao conectar ao Gemini: {ex.Message}";
+        }
+    }
+
+    private async Task<string> AskClaudeAsync(string text, string apiKey, string model)
+    {
+        var url = "https://api.anthropic.com/v1/messages";
+        var messages = _history.TakeLast(8).Select(h => new
+        {
+            role = h.Role == "model" ? "assistant" : "user",
+            content = h.Text
+        }).ToList();
+        messages.Add(new { role = "user", content = text });
+
+        var payload = new
+        {
+            model,
+            max_tokens = 1024,
+            system = $"Você é {Data.Config.AssistantName}, uma assistente virtual concisa e útil em uma Ilha Dinâmica no Windows. Responda em português de forma clara e objetiva.",
+            messages
+        };
+
+        try
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Post, url);
+            req.Headers.Add("x-api-key", apiKey);
+            req.Headers.Add("anthropic-version", "2023-06-01");
+            req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+
+            using var resp = await Http.SendAsync(req);
+            var body = await resp.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(body);
+            if (!resp.IsSuccessStatusCode)
+            {
+                var err = doc.RootElement.TryGetProperty("error", out var e) && e.TryGetProperty("message", out var m)
+                    ? m.GetString()
+                    : body;
+                return $"Erro na API Claude: {err}";
+            }
+
+            var reply = doc.RootElement.GetProperty("content")[0].GetProperty("text").GetString() ?? "";
+            if (doc.RootElement.TryGetProperty("usage", out var u))
+            {
+                long inp = u.TryGetProperty("input_tokens", out var it) ? it.GetInt64() : 0;
+                long outp = u.TryGetProperty("output_tokens", out var ot) ? ot.GetInt64() : 0;
+                RecordTokens("claude", inp + outp);
+            }
+
+            _history.Add(("user", text));
+            _history.Add(("model", reply));
+            return reply;
+        }
+        catch (Exception ex)
+        {
+            return $"Erro ao conectar ao Claude: {ex.Message}";
         }
     }
 

@@ -71,6 +71,11 @@
           },
           "runtimeIdentifierGraphPath": "C:\\Users\\mayco\\AppData\\Local\\Microsoft\\dotnet\\sdk\\8.0.428/PortableRuntimeIdentifierGraph.json"
         }
+      },
+      "runtimes": {
+        "win-x64": {
+          "#import": []
+        }
       }
     }
   }
