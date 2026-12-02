@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("IlhaDinamica")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+11970da9bc6c81d80ed3315d597d2b725f0ad654")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e6f441d3e94888b4f5eaa996feb9db9b7bf524bc")]
 [assembly: System.Reflection.AssemblyProductAttribute("IlhaDinamica")]
 [assembly: System.Reflection.AssemblyTitleAttribute("IlhaDinamica")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
