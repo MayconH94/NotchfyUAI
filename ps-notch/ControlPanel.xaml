@@ -1,0 +1,350 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sauron — Painel de Controle"
+        Width="800"
+        Height="550"
+        MinWidth="720"
+        MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        Background="#F0141418"
+        Foreground="#F4F4F5"
+        ResizeMode="CanResize">
+
+    <Window.Resources>
+        <Style x:Key="SideNavBtn" TargetType="Button">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#D4D4D8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#14FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="StyleCard" TargetType="Border">
+            <Setter Property="Background" Value="#10FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#22FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="225"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT SIDEBAR -->
+        <Border Grid.Column="0" Background="#121216" BorderBrush="#18FFFFFF" BorderThickness="0,0,1,0" Padding="14,16">
+            <StackPanel>
+                <!-- Brand Header -->
+                <StackPanel Orientation="Horizontal" Margin="4,0,0,18">
+                    <Border Width="34" Height="34" CornerRadius="10" Margin="0,0,10,0" Background="#1AFFFFFF" BorderBrush="#4038BDF8" BorderThickness="1">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Ellipse Width="5" Height="6" Fill="#38BDF8" Margin="0,0,5,0"/>
+                                <Ellipse Width="5" Height="6" Fill="#38BDF8"/>
+                            </StackPanel>
+                            <Border Width="10" Height="2" CornerRadius="1" Background="#80FFFFFF" Margin="0,3,0,0" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Sauron Notch" Foreground="#FFFFFF" FontSize="13.5" FontWeight="Bold"/>
+                        <TextBlock Text="Painel de Controle · v1.0" Foreground="#8E8E93" FontSize="10.5"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Sidebar Nav -->
+                <Button x:Name="CpNavGeneral" Style="{StaticResource SideNavBtn}">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="22" Height="22" CornerRadius="6" Background="#3F3F46" Margin="0,0,10,0">
+                            <TextBlock Text="⚙" Foreground="#FFFFFF" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Geral &amp; Voz" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="CpNavAppearance" Style="{StaticResource SideNavBtn}" Background="#007AFF" Foreground="#FFFFFF">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="22" Height="22" CornerRadius="6" Background="#38BDF8" Margin="0,0,10,0">
+                            <TextBlock Text="▣" Foreground="#FFFFFF" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Aparência" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="CpNavWellness" Style="{StaticResource SideNavBtn}">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="22" Height="22" CornerRadius="6" Background="#22C55E" Margin="0,0,10,0">
+                            <TextBlock Text="💧" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Modo Amigo" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="CpNavWidgets" Style="{StaticResource SideNavBtn}">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="22" Height="22" CornerRadius="6" Background="#EC4899" Margin="0,0,10,0">
+                            <TextBlock Text="⊞" Foreground="#FFFFFF" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Widgets" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="CpNavAccounts" Style="{StaticResource SideNavBtn}">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="22" Height="22" CornerRadius="6" Background="#8B5CF6" Margin="0,0,10,0">
+                            <TextBlock Text="✦" Foreground="#FFFFFF" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Contas de IA" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="CpNavSystem" Style="{StaticResource SideNavBtn}">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="22" Height="22" CornerRadius="6" Background="#F97316" Margin="0,0,10,0">
+                            <TextBlock Text="⌥" Foreground="#FFFFFF" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="GitHub &amp; Sistema" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- RIGHT CONTENT -->
+        <Grid Grid.Column="1" Background="#19191E" Margin="0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,22">
+                <StackPanel>
+
+                    <!-- PAGE 1: APPEARANCE (Default, matching screenshot) -->
+                    <StackPanel x:Name="CpPageAppearance" Visibility="Visible">
+                        <StackPanel HorizontalAlignment="Center" Margin="0,0,0,22">
+                            <Border Width="52" Height="52" CornerRadius="14" Background="#007AFF" HorizontalAlignment="Center" Margin="0,0,0,10">
+                                <Border Width="24" Height="16" CornerRadius="4" BorderBrush="#FFFFFF" BorderThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="Aparência" Foreground="#FFFFFF" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Onde a ilha vive e como ela aparece na sua tela." Foreground="#A1A1AA" FontSize="12" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Estilo do Notch" Foreground="#D4D4D8" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Classic Card -->
+                            <Border x:Name="CardStyleClassic" Grid.Column="0" Style="{StaticResource StyleCard}" BorderBrush="#38BDF8">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Border Width="96" Height="52" CornerRadius="8" Background="#60A5FA" Margin="0,0,0,10" ClipToBounds="True">
+                                        <Border Width="42" Height="11" CornerRadius="0,0,6,6" Background="#09090C" VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="Clássico" Foreground="#FFFFFF" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Colado na borda superior" Foreground="#A1A1AA" FontSize="10.5" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Floating Card -->
+                            <Border x:Name="CardStyleFloating" Grid.Column="2" Style="{StaticResource StyleCard}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Border Width="96" Height="52" CornerRadius="8" Background="#60A5FA" Margin="0,0,0,10" ClipToBounds="True">
+                                        <Border Width="44" Height="11" CornerRadius="5.5" Background="#09090C" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,7,0,0"/>
+                                    </Border>
+                                    <TextBlock Text="Flutuante" Foreground="#FFFFFF" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Logo abaixo da borda" Foreground="#A1A1AA" FontSize="10.5" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Width Slider -->
+                        <Border Background="#0DFFFFFF" CornerRadius="12" Padding="14,12" Margin="0,0,0,10">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <TextBlock Text="Largura do Notch" Foreground="#FFFFFF" FontSize="12.5" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="CpWidthVal" Text="206 px" Foreground="#38BDF8" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                </DockPanel>
+                                <Slider x:Name="CpWidthSlider" Minimum="160" Maximum="320" Value="206" TickFrequency="10" IsSnapToTickEnabled="True"/>
+                                <TextBlock Text="Largura da cápsula recolhida no topo da tela." Foreground="#8E8E93" FontSize="10.5" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Height Slider -->
+                        <Border Background="#0DFFFFFF" CornerRadius="12" Padding="14,12" Margin="0,0,0,10">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <TextBlock Text="Altura do Notch" Foreground="#FFFFFF" FontSize="12.5" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="CpHeightVal" Text="34 px" Foreground="#38BDF8" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                </DockPanel>
+                                <Slider x:Name="CpHeightSlider" Minimum="28" Maximum="48" Value="34" TickFrequency="2" IsSnapToTickEnabled="True"/>
+                                <TextBlock Text="Altura da cápsula recolhida." Foreground="#8E8E93" FontSize="10.5" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Theme Selector -->
+                        <Border Background="#0DFFFFFF" CornerRadius="12" Padding="14,12">
+                            <DockPanel>
+                                <TextBlock Text="Tema de Cores" Foreground="#FFFFFF" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="CpThemeCombo" Width="210" HorizontalAlignment="Right">
+                                    <ComboBoxItem Content="Padrão (Notch)" Tag="default"/>
+                                    <ComboBoxItem Content="Preto &amp; Amarelo ⚡" Tag="gold"/>
+                                    <ComboBoxItem Content="Sauron (Preto &amp; Vermelho) 🔥" Tag="sauron"/>
+                                    <ComboBoxItem Content="Neo Verde (Diagnóstico) 🟢" Tag="neo"/>
+                                    <ComboBoxItem Content="Natalino 🎄" Tag="christmas"/>
+                                    <ComboBoxItem Content="Cyber Neon" Tag="cyber"/>
+                                </ComboBox>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- PAGE 2: GENERAL & VOICE -->
+                    <StackPanel x:Name="CpPageGeneral" Visibility="Collapsed">
+                        <TextBlock Text="Geral &amp; Voz" Foreground="#FFFFFF" FontSize="20" FontWeight="Bold" Margin="0,0,0,14"/>
+                        <Border Background="#0DFFFFFF" CornerRadius="12" Padding="14,12" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="Nome do Assistente" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,6"/>
+                                <TextBox x:Name="CpNameBox" Background="#14FFFFFF" Foreground="#FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" Padding="10,7"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="#0DFFFFFF" CornerRadius="12" Padding="14,12" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="Personalidade de Voz (Tony Stark)" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="CpVoiceCombo">
+                                    <ComboBoxItem Content="Vision / J.A.R.V.I.S. (Masculina — Daniel)" Tag="vision"/>
+                                    <ComboBoxItem Content="Sexta-Feira / F.R.I.D.A.Y. (Feminina — Maria)" Tag="friday"/>
+                                </ComboBox>
+                                <CheckBox x:Name="CpVoiceEnabled" Content="Leitura em voz alta automática (TTS)" Foreground="#E4E4E7" Margin="0,10,0,0"/>
+                                <CheckBox x:Name="CpHideFullscreen" Content="Ocultar automaticamente em Tela Cheia (jogos e vídeos)" Foreground="#E4E4E7" Margin="0,8,0,10"/>
+                                <TextBlock Text="Atalho Global (Abrir / Recolher de qualquer lugar)" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="CpHotkeyCombo">
+                                    <ComboBoxItem Content="Alt + S (Sauron)" Tag="Alt+S"/>
+                                    <ComboBoxItem Content="Ctrl + Shift + Espaço" Tag="Ctrl+Shift+Space"/>
+                                    <ComboBoxItem Content="Alt + Espaço" Tag="Alt+Space"/>
+                                    <ComboBoxItem Content="Desativado" Tag="None"/>
+                                </ComboBox>
+                                <TextBlock Text="Idioma dos Cards (Dashboard)" Foreground="#D4D4D8" FontSize="12" Margin="0,10,0,6"/>
+                                <ComboBox x:Name="CpLanguageCombo">
+                                    <ComboBoxItem Content="Português (PT-BR)" Tag="pt-BR"/>
+                                    <ComboBoxItem Content="English (EN)" Tag="en"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- PAGE 3: WELLNESS -->
+                    <StackPanel x:Name="CpPageWellness" Visibility="Collapsed">
+                        <TextBlock Text="Modo Amigo (Smartwatch)" Foreground="#FFFFFF" FontSize="20" FontWeight="Bold" Margin="0,0,0,14"/>
+                        <Border Background="#0DFFFFFF" CornerRadius="12" Padding="14,12" Margin="0,0,0,10">
+                            <StackPanel>
+                                <CheckBox x:Name="CpWellnessEnabled" Content="Ativar lembretes de água, alongamento e pausas estratégicas" Foreground="#E4E4E7" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="CpWellnessStats" Text="Água: 0 copos · Pausas: 0 hoje" Foreground="#34D399" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                <Button x:Name="CpBtnTestWellness" Content="💧 Testar Notificação no Notch Agora" Padding="12,7" HorizontalAlignment="Left" Background="#22C55E" Foreground="#050A07" FontWeight="Bold" BorderThickness="0" Cursor="Hand"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- PAGE 3B: WIDGETS -->
+                    <StackPanel x:Name="CpPageWidgets" Visibility="Collapsed">
+                        <TextBlock Text="Widgets do Dashboard" Foreground="#FFFFFF" FontSize="20" FontWeight="Bold" Margin="0,0,0,4"/>
+                        <TextBlock Text="Marque os checkboxes ou arraste qualquer widget direto para o notch no topo da tela!" Foreground="#A1A1AA" FontSize="12" Margin="0,0,0,14"/>
+                        <Border Background="#0DFFFFFF" CornerRadius="12" Padding="16,14">
+                            <StackPanel>
+                                <Border x:Name="DragWdgScreenTime" Background="#12FFFFFF" BorderBrush="#24FFFFFF" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,8" Cursor="SizeAll" ToolTip="Arraste para o notch ou marque ao lado">
+                                    <DockPanel>
+                                        <TextBlock Text="⋮⋮" Foreground="#71717A" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <CheckBox x:Name="WdgScreenTime" Content="Σ Screen Time (Tempo de tela e gráfico 7 dias)" Foreground="#E4E4E7" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Border>
+                                <Border x:Name="DragWdgSystem" Background="#12FFFFFF" BorderBrush="#24FFFFFF" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,8" Cursor="SizeAll" ToolTip="Arraste para o notch ou marque ao lado">
+                                    <DockPanel>
+                                        <TextBlock Text="⋮⋮" Foreground="#71717A" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <CheckBox x:Name="WdgSystem" Content="❖ System (Anéis de CPU, RAM e Disco)" Foreground="#E4E4E7" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Border>
+                                <Border x:Name="DragWdgAiTokens" Background="#12FFFFFF" BorderBrush="#24FFFFFF" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,8" Cursor="SizeAll" ToolTip="Arraste para o notch ou marque ao lado">
+                                    <DockPanel>
+                                        <TextBlock Text="⋮⋮" Foreground="#71717A" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <CheckBox x:Name="WdgAiTokens" Content="&lt;&gt; IA Tokens (Anéis Gemini, Claude e OpenAI)" Foreground="#E4E4E7" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Border>
+                                <Border x:Name="DragWdgGitHub" Background="#12FFFFFF" BorderBrush="#24FFFFFF" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,8" Cursor="SizeAll" ToolTip="Arraste para o notch ou marque ao lado">
+                                    <DockPanel>
+                                        <TextBlock Text="⋮⋮" Foreground="#71717A" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <CheckBox x:Name="WdgGitHub" Content="⌥ GitHub Commits (Contador e link do repositório)" Foreground="#E4E4E7" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Border>
+                                <Border x:Name="DragWdgClock" Background="#12FFFFFF" BorderBrush="#24FFFFFF" BorderThickness="1" CornerRadius="10" Padding="10,8" Margin="0,0,0,8" Cursor="SizeAll" ToolTip="Arraste para o notch ou marque ao lado">
+                                    <DockPanel>
+                                        <TextBlock Text="⋮⋮" Foreground="#71717A" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <CheckBox x:Name="WdgClock" Content="🕒 Clock (Relógio grande e data)" Foreground="#E4E4E7" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Border>
+                                <Border x:Name="DragWdgLaunch" Background="#12FFFFFF" BorderBrush="#24FFFFFF" BorderThickness="1" CornerRadius="10" Padding="10,8" Cursor="SizeAll" ToolTip="Arraste para o notch ou marque ao lado">
+                                    <DockPanel>
+                                        <TextBlock Text="⋮⋮" Foreground="#71717A" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <CheckBox x:Name="WdgLaunch" Content="⊞ Launch (Atalhos rápidos)" Foreground="#E4E4E7" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- PAGE 4: AI ACCOUNTS -->
+                    <StackPanel x:Name="CpPageAccounts" Visibility="Collapsed">
+                        <TextBlock Text="Contas de IA" Foreground="#FFFFFF" FontSize="20" FontWeight="Bold" Margin="0,0,0,14"/>
+                        <Border Background="#0DFFFFFF" CornerRadius="12" Padding="14,12" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="Motor Ativo" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="CpProviderCombo" Margin="0,0,0,10">
+                                    <ComboBoxItem Content="Local Inteligente (Sem API Key)" Tag="local"/>
+                                    <ComboBoxItem Content="Google Gemini API" Tag="gemini"/>
+                                    <ComboBoxItem Content="Anthropic Claude API" Tag="claude"/>
+                                    <ComboBoxItem Content="OpenAI / DeepSeek / Ollama (Compatível)" Tag="openai"/>
+                                </ComboBox>
+                                <TextBlock Text="API Key" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,4"/>
+                                <PasswordBox x:Name="CpApiKeyBox" Background="#14FFFFFF" Foreground="#FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" Padding="10,7" Margin="0,0,0,10"/>
+                                <TextBlock Text="Modelo" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,4"/>
+                                <TextBox x:Name="CpModelBox" Background="#14FFFFFF" Foreground="#FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" Padding="10,7" Margin="0,0,0,10"/>
+                                <TextBlock Text="Base URL (OpenAI / Ollama / LM Studio)" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,4"/>
+                                <TextBox x:Name="CpBaseUrlBox" Background="#14FFFFFF" Foreground="#FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" Padding="10,7"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- PAGE 5: GITHUB & SYSTEM -->
+                    <StackPanel x:Name="CpPageSystem" Visibility="Collapsed">
+                        <TextBlock Text="GitHub &amp; Sistema" Foreground="#FFFFFF" FontSize="20" FontWeight="Bold" Margin="0,0,0,14"/>
+                        <Border Background="#0DFFFFFF" CornerRadius="12" Padding="14,12" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="Pasta do Repositório Git" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,4"/>
+                                <TextBox x:Name="CpRepoPathBox" Background="#14FFFFFF" Foreground="#FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" Padding="10,7" Margin="0,0,0,10"/>
+                                <TextBlock Text="URL do GitHub" Foreground="#D4D4D8" FontSize="12" Margin="0,0,0,4"/>
+                                <TextBox x:Name="CpGitUrlBox" Background="#14FFFFFF" Foreground="#FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" Padding="10,7"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <Button x:Name="CpBtnSaveAll" Content="Salvar Alterações" Margin="0,14,0,0" Padding="16,9" HorizontalAlignment="Right" Background="#007AFF" Foreground="#FFFFFF" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>
