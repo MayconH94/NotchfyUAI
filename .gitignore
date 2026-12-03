@@ -1,6 +1,8 @@
 bin/
 obj/
 dist/
+web-tasks/node_modules/
+web-tasks/dist/
 **/data.json
 data.json
 .vs/

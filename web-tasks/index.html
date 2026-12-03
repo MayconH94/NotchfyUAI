@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sauron Tasks — Gerenciador Kanban</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="bot-visor" aria-hidden="true">
+          <div class="eyes"><span></span><span></span></div>
+          <div class="mouth"></div>
+        </div>
+        <div>
+          <h1>Sauron Tasks</h1>
+          <p class="subtitle">Gerenciador Kanban · Salvo automaticamente no navegador</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="total-counter" class="total-badge">0 tarefas</span>
+        <button id="btn-new-task" class="btn-primary">+ Nova Tarefa</button>
+      </div>
+    </header>
+
+    <main id="board" class="board">
+      <section class="column" data-status="todo">
+        <header class="col-header">
+          <div class="col-title">
+            <span class="dot dot-todo"></span>
+            <h2>A Fazer</h2>
+          </div>
+          <span class="col-count" data-count="todo">0</span>
+        </header>
+        <div class="task-list" data-list="todo"></div>
+      </section>
+
+      <section class="column" data-status="doing">
+        <header class="col-header">
+          <div class="col-title">
+            <span class="dot dot-doing"></span>
+            <h2>Em Progresso</h2>
+          </div>
+          <span class="col-count" data-count="doing">0</span>
+        </header>
+        <div class="task-list" data-list="doing"></div>
+      </section>
+
+      <section class="column" data-status="done">
+        <header class="col-header">
+          <div class="col-title">
+            <span class="dot dot-done"></span>
+            <h2>Concluído</h2>
+          </div>
+          <span class="col-count" data-count="done">0</span>
+        </header>
+        <div class="task-list" data-list="done"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Criar / Editar Tarefa -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <form id="task-form" class="modal">
+      <h3 id="modal-title">Nova Tarefa</h3>
+      <input type="hidden" id="task-id" />
+
+      <label class="field">
+        <span>Título</span>
+        <input id="task-title" type="text" required maxlength="100" placeholder="Ex: Implementar tema Gold no Notch" />
+      </label>
+
+      <label class="field">
+        <span>Descrição (opcional)</span>
+        <textarea id="task-desc" rows="3" maxlength="300" placeholder="Detalhes rápidos da tarefa..."></textarea>
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Prioridade</span>
+          <select id="task-priority">
+            <option value="low">Baixa</option>
+            <option value="medium" selected>Média</option>
+            <option value="high">Alta</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Coluna</span>
+          <select id="task-status">
+            <option value="todo">A Fazer</option>
+            <option value="doing">Em Progresso</option>
+            <option value="done">Concluído</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel" class="btn-secondary">Cancelar</button>
+        <button type="submit" class="btn-primary">Salvar Tarefa</button>
+      </div>
+    </form>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
